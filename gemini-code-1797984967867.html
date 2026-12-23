@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>腎機能ナビ｜薬剤師向けオンライン学習・早見表</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F8FAFC;
+      --border: #CBD5E1;
+      --text: #1F2937;
+      --muted: #4B5563;
+      --navy: #1B365D;
+      --navy-dark: #10233E;
+      --orange: #E8933A;
+      --orange-soft: #FFF5EA;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 4px solid var(--orange);
+      padding: 16px 24px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: #E2E8F0;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: transparent;
+      color: #FFFFFF;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); }
+    .btn-accent {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .btn-accent:hover { filter: brightness(0.95); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-navy { background: #E6EEF8; color: var(--navy); }
+    .badge-orange { background: var(--orange-soft); color: #9A4E00; border: 1px solid var(--orange); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      flex: 1 1 280px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--navy);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(27, 54, 93, 0.08);
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th {
+      background: var(--navy);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: var(--surface); }
+
+    /* 詳細ドロワー／モーダル */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 35, 62, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(680px, 100%);
+      height: 100%;
+      background: var(--bg);
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: -8px 0 28px rgba(0,0,0,0.18);
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .video-box {
+      background: var(--orange-soft);
+      border: 1.5px solid var(--orange);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 14px 0;
+    }
+    .video-box h4 {
+      margin: 0 0 6px;
+      color: #8A4300;
+      font-size: 0.95rem;
+    }
+    .link-list a {
+      display: inline-block;
+      margin: 4px 8px 4px 0;
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .section-block {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-radius: 8px;
+      border-left: 3px solid var(--navy);
+    }
+    .section-block.warn {
+      background: var(--orange-soft);
+      border-left-color: var(--orange);
+    }
+
+    @media print {
+      header, .controls, .tabs, .status-bar .header-actions, .btn, .drawer-backdrop {
+        display: none !important;
+      }
+      body { font-size: 10pt; }
+      .container { padding: 0; max-width: 100%; }
+      .card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 class="brand-title">腎機能ナビ｜薬剤師向けオンライン学習・早見表</h1>
+        <p class="brand-sub">コンテンツ・文献管理マスター連動（テキスト・早見表・監査指導・将来の動画リンク管理）</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="reloadBtn" type="button">再読込</button>
+        <button class="btn btn-accent" id="printBtn" type="button">A4印刷</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <div>
+        <span class="badge badge-navy" id="sourceBadge">データ読込中</span>
+        <span id="statusText" style="margin-left:8px;">公開対象データのみ表示しています</span>
+      </div>
+      <div class="header-actions">
+        <span id="countsText" style="color:var(--muted);"></span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="薬効群・作用分類・成分・販売名・評価項目・Q&Aで検索..."
+      />
+    </div>
+
+    <nav class="tabs" aria-label="表示カテゴリ">
+      <button class="tab-btn active" data-tab="learn" type="button">学習・薬効群</button>
+      <button class="tab-btn" data-tab="renal" type="button">腎機能評価</button>
+      <button class="tab-btn" data-tab="tables" type="button">PK・用量比較表</button>
+      <button class="tab-btn" data-tab="counsel" type="button">監査・服薬指導</button>
+      <button class="tab-btn" data-tab="qa" type="button">Q&amp;A・症状別</button>
+      <button class="tab-btn" data-tab="refs" type="button">参考文献</button>
+    </nav>
+
+    <section id="viewArea"></section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <div id="drawerBadges" class="card-meta" style="margin-bottom:6px;"></div>
+          <h2 id="drawerTitle" style="margin:0;color:var(--navy);font-size:1.2rem;"></h2>
+        </div>
+        <button class="btn" id="closeDrawerBtn" type="button" style="color:var(--navy);border-color:var(--navy);">閉じる</button>
+      </div>
+      <div id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <script>
+    // GAS Webアプリ公開URLを使う場合は設定（google.script.run が優先されます）
+    const GAS_EXEC_URL = "";
+
+    const SAMPLE_DATA = {
+      classes: [
+        {
+          id: "CLASS-004",
+          name: "糖尿病治療薬",
+          points: "低血糖・腎排泄・シックデイ休薬・SGLT2阻害薬のeGFR下限",
+          pharmacistSummary: "単剤・配合剤の腎機能別用量規定と乳酸アシドーシス／ケトアシドーシス監査が重要。",
+          docUrl: "",
+          status: "公開",
+          checkedAt: "2026-11-20",
+          subclasses: [
+            { id: "SUB-DM-01", name: "ビグアナイド系", status: "公開", docUrl: "" },
+            { id: "SUB-DM-02", name: "SGLT2阻害薬", status: "公開", docUrl: "" },
+            { id: "SUB-DM-03", name: "DPP-4阻害薬（配合剤含む）", status: "公開", docUrl: "" }
+          ]
+        }
+      ],
+      renalEval: [
+        {
+          id: "RENAL-001",
+          title: "血清Crと腎機能評価の基本",
+          summary: "筋肉量・Cr産生低下による過大評価に注意。高齢者やサルコペニアではeGFRの過信を避ける。",
+          caution: "血清Cr値単体ではなく、体格・原疾患・推移と合わせて確認する。",
+          docUrl: "",
+          status: "公開"
+        }
+      ],
+      // 将来の動画マスター連携用（URLが空欄のものは表示しない）
+      videos: [
+        // { id: "VID-001", title: "SGLT2阻害薬と腎機能評価のポイント", url: "https://youtu.be/...", duration: "06:30", relatedIds: ["CLASS-004", "SUB-DM-02"], status: "公開" }
+      ],
+      pkComparisons: [
+        { drug: "シタグリプチン", normalRatio: "1.61", moderate: "2.26", severe: "3.77", esrd: "4.50", dialysis: "13.5%", note: "腎排泄主体・用量調整要" },
+        { drug: "メトホルミン（参考）", normalRatio: "-", moderate: "少量開始/上限確認", severe: "原則禁忌/慎重", esrd: "禁忌", dialysis: "禁忌", note: "シックデイ・造影剤前後は休薬確認" }
+      ],
+      counseling: [
+        {
+          id: "COUNSEL-DM-02",
+          target: "SGLT2阻害薬",
+          keyPoint: "シックデイ時の脱水・ケトアシドーシス、尿路・性器感染症の初期症状確認。",
+          check: "①販売名・規格 ②eGFR推移 ③利尿薬・インスリン併用状況",
+          patientAsk: "食欲が落ちて水分がとれない日はどうすればよいですか？",
+          emergency: "嘔気・腹痛・倦怠感・呼吸困難がある場合は速やかに受診・連絡。",
+          status: "公開"
+        }
+      ],
+      qa: [
+        { id: "QA-001", q: "腎臓が悪いとすべての薬を減量すべき？", summary: "薬によって異なる。肝代謝主体や胆汁排泄主体の薬剤では不要な場合もある。", status: "公開" }
+      ],
+      symptoms: [
+        { id: "SYM-001", complaint: "ふらつく・立ちくらみ", perspective: "血圧低下・脱水・低血糖・薬剤性起立性低血圧", urgency: "要確認", status: "公開" }
+      ],
+      refs: [
+        { id: "REF-001", title: "エビデンスに基づくCKD診療ガイドライン", issuer: "日本腎臓学会", kind: "診療ガイドライン", url: "" }
+      ]
+    };
+
+    let state = {
+      tab: "learn",
+      query: "",
+      data: SAMPLE_DATA,
+      sourceLabel: "サンプル表示（オフライン）"
+    };
+
+    const isPublished = (row) => {
+      const s = row.status || row.gasStatus || row.公開状態 || row.GAS公開状態 || "公開";
+      return String(s).trim() === "公開";
+    };
+
+    function findVideosFor(id) {
+      return (state.data.videos || []).filter(
+        (v) => isPublished(v) && v.url && Array.isArray(v.relatedIds) && v.relatedIds.includes(id)
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openDrawer(title, badges, bodyHtml) {
+      document.getElementById("drawerTitle").textContent = title;
+      document.getElementById("drawerBadges").innerHTML = badges
+        .map((b) => `<span class="badge badge-navy">${escapeHtml(b)}</span>`)
+        .join("");
+      document.getElementById("drawerBody").innerHTML = bodyHtml;
+      const backdrop = document.getElementById("drawerBackdrop");
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById("drawerBackdrop");
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+    }
+
+    function renderVideoBlock(videos) {
+      if (!videos || videos.length === 0) return "";
+      const items = videos.map((v) => {
+        const dur = v.duration ? `（${escapeHtml(v.duration)}）` : "";
+        return `<li><a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(v.title)}${dur}</a></li>`;
+      }).join("");
+      return `<div class="video-box"><h4>関連動画</h4><ul style="margin:0;padding-left:18px;">${items}</ul></div>`;
+    }
+
+    function matchQuery(text) {
+      const q = state.query.trim().toLowerCase();
+      if (!q) return true;
+      return String(text || "").toLowerCase().includes(q);
+    }
+
+    function render() {
+      const area = document.getElementById("viewArea");
+      const d = state.data;
+
+      document.getElementById("sourceBadge").textContent = state.sourceLabel;
+      const pubClasses = (d.classes || []).filter(isPublished);
+      const pubRenal = (d.renalEval || []).filter(isPublished);
+      const pubCounsel = (d.counseling || []).filter(isPublished);
+      const pubVideos = (d.videos || []).filter((v) => isPublished(v) && v.url);
+
+      document.getElementById("countsText").textContent =
+        `薬効群: ${pubClasses.length} / 評価: ${pubRenal.length} / 監査指導: ${pubCounsel.length} / 動画: ${pubVideos.length}`;
+
+      if (state.tab === "learn") {
+        const items = pubClasses.filter((c) => matchQuery(`${c.id} ${c.name} ${c.points} ${c.pharmacistSummary}`));
+        area.innerHTML = `<div class="grid">${items.map((c) => {
+          const vids = findVideosFor(c.id);
+          return `
+            <article class="card" data-class-id="${escapeHtml(c.id)}">
+              <div class="card-meta">
+                <span class="badge badge-navy">${escapeHtml(c.id)}</span>
+                ${vids.length ? `<span class="badge badge-orange">動画 ${vids.length}</span>` : ""}
+                <span style="color:var(--muted);">確認: ${escapeHtml(c.checkedAt || "-")}</span>
+              </div>
+              <h3 class="card-title">${escapeHtml(c.name)}</h3>
+              <p class="card-desc"><strong>論点：</strong>${escapeHtml(c.points)}</p>
+              <p class="card-desc">${escapeHtml(c.pharmacistSummary)}</p>
+            </article>
+          `;
+        }).join("") || "<p>該当する薬効群がありません。</p>"}</div>`;
+
+        area.querySelectorAll("[data-class-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const c = pubClasses.find((x) => x.id === el.dataset.classId);
+            if (!c) return;
+            const subs = (c.subclasses || []).filter(isPublished).map((s) => `<li>${escapeHtml(s.name)}（${escapeHtml(s.id)}）</li>`).join("");
+            const body = `
+              ${renderVideoBlock(findVideosFor(c.id))}
+              <div class="section-block"><strong>主な論点</strong><p style="margin:6px 0 0;">${escapeHtml(c.points)}</p></div>
+              <div class="section-block"><strong>薬剤師向け概要</strong><p style="margin:6px 0 0;">${escapeHtml(c.pharmacistSummary)}</p></div>
+              ${subs ? `<div class="section-block"><strong>作用分類一覧</strong><ul style="margin:6px 0 0;padding-left:18px;">${subs}</ul></div>` : ""}
+              ${c.docUrl ? `<div class="link-list"><a href="${escapeHtml(c.docUrl)}" target="_blank" rel="noopener noreferrer">解説ドキュメントを開く</a></div>` : ""}
+            `;
+            openDrawer(c.name, [c.id, "公開"], body);
+          });
+        });
+      } else if (state.tab === "renal") {
+        const items = pubRenal.filter((r) => matchQuery(`${r.id} ${r.title} ${r.summary} ${r.caution}`));
+        area.innerHTML = `<div class="grid">${items.map((r) => `
+          <article class="card" data-renal-id="${escapeHtml(r.id)}">
+            <div class="card-meta"><span class="badge badge-navy">${escapeHtml(r.id)}</span></div>
+            <h3 class="card-title">${escapeHtml(r.title)}</h3>
+            <p class="card-desc">${escapeHtml(r.summary)}</p>
+          </article>
+        `).join("") || "<p>該当する評価項目がありません。</p>"}</div>`;
+
+        area.querySelectorAll("[data-renal-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const r = pubRenal.find((x) => x.id === el.dataset.renalId);
+            if (!r) return;
+            openDrawer(r.title, [r.id, "腎機能評価"], `
+              ${renderVideoBlock(findVideosFor(r.id))}
+              <div class="section-block"><strong>要点</strong><p style="margin:6px 0 0;">${escapeHtml(r.summary)}</p></div>
+              <div class="section-block warn"><strong>注意事項</strong><p style="margin:6px 0 0;">${escapeHtml(r.caution)}</p></div>
+            `);
+          });
+        });
+      } else if (state.tab === "tables") {
+        const rows = (d.pkComparisons || []).filter((p) => matchQuery(JSON.stringify(p)));
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>成分・製剤</th>
+                  <th>正常比AUC</th>
+                  <th>中等度</th>
+                  <th>重度</th>
+                  <th>末期／透析</th>
+                  <th>透析除去</th>
+                  <th>監査メモ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((p) => `
+                  <tr>
+                    <td><strong>${escapeHtml(p.drug)}</strong></td>
+                    <td>${escapeHtml(p.normalRatio)}</td>
+                    <td>${escapeHtml(p.moderate)}</td>
+                    <td>${escapeHtml(p.severe)}</td>
+                    <td>${escapeHtml(p.esrd)}</td>
+                    <td>${escapeHtml(p.dialysis)}</td>
+                    <td>${escapeHtml(p.note)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.tab === "counsel") {
+        const items = pubCounsel.filter((c) => matchQuery(`${c.target} ${c.keyPoint} ${c.check} ${c.patientAsk}`));
+        area.innerHTML = `<div class="grid">${items.map((c) => `
+          <article class="card">
+            <div class="card-meta"><span class="badge badge-orange">${escapeHtml(c.target)}</span></div>
+            <h3 class="card-title">${escapeHtml(c.target)} 監査・指導メモ</h3>
+            <p class="card-desc"><strong>要点：</strong>${escapeHtml(c.keyPoint)}</p>
+            <p class="card-desc"><strong>確認：</strong>${escapeHtml(c.check)}</p>
+            <p class="card-desc"><strong>緊急時：</strong>${escapeHtml(c.emergency)}</p>
+          </article>
+        `).join("")}</div>`;
+      } else if (state.tab === "qa") {
+        const qRows = (d.qa || []).filter(isPublished).filter((x) => matchQuery(`${x.q} ${x.summary}`));
+        const sRows = (d.symptoms || []).filter(isPublished).filter((x) => matchQuery(`${x.complaint} ${x.perspective}`));
+        area.innerHTML = `
+          <h3 style="color:var(--navy);margin-top:0;">Q&amp;A</h3>
+          <div class="grid" style="margin-bottom:24px;">
+            ${qRows.map((x) => `
+              <article class="card">
+                <span class="badge badge-navy">${escapeHtml(x.id)}</span>
+                <h4 class="card-title">${escapeHtml(x.q)}</h4>
+                <p class="card-desc">${escapeHtml(x.summary)}</p>
+              </article>
+            `).join("")}
+          </div>
+          <h3 style="color:var(--navy);">症状別チェック</h3>
+          <div class="grid">
+            ${sRows.map((x) => `
+              <article class="card">
+                <span class="badge badge-orange">${escapeHtml(x.urgency || "確認")}</span>
+                <h4 class="card-title">${escapeHtml(x.complaint)}</h4>
+                <p class="card-desc">${escapeHtml(x.perspective)}</p>
+              </article>
+            `).join("")}
+          </div>
+        `;
+      } else if (state.tab === "refs") {
+        const refs = (d.refs || []).filter((x) => matchQuery(`${x.id} ${x.title} ${x.issuer}`));
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>文献ID</th><th>資料名</th><th>発行主体</th><th>種別</th></tr></thead>
+              <tbody>
+                ${refs.map((x) => `
+                  <tr>
+                    <td>${escapeHtml(x.id)}</td>
+                    <td>${x.url ? `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.title)}</a>` : escapeHtml(x.title)}</td>
+                    <td>${escapeHtml(x.issuer)}</td>
+                    <td>${escapeHtml(x.kind)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    async function loadData() {
+      if (window.google && google.script && google.script.run) {
+        state.sourceLabel = "GAS連携（getPublicData）";
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && typeof res === "object") {
+              state.data = { ...SAMPLE_DATA, ...res };
+              render();
+            }
+          })
+          .withFailureHandler(() => {
+            state.sourceLabel = "サンプル表示（GAS取得失敗）";
+            render();
+          })
+          .getPublicData();
+        return;
+      }
+
+      if (GAS_EXEC_URL) {
+        try {
+          const resp = await fetch(GAS_EXEC_URL, { cache: "no-store" });
+          if (resp.ok) {
+            const json = await resp.json();
+            state.data = { ...SAMPLE_DATA, ...json };
+            state.sourceLabel = "JSON API連携";
+            render();
+            return;
+          }
+        } catch (e) {
+          state.sourceLabel = "サンプル表示（通信エラー）";
+        }
+      }
+      render();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+    document.getElementById("reloadBtn").addEventListener("click", loadData);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "drawerBackdrop") closeDrawer();
+    });
+
+    render();
+    loadData();
+  </script>
+</body>
+</html>
